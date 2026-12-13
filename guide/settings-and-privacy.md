@@ -19,6 +19,7 @@ Open Settings with `g s`, `>gs`, or the tray menu.
 | **Tasks in the tray menu** | How often the tray panel updates (1, 5, 15, or 30 minutes), or do not show tasks |
 | **Reminders** | Show the reminder card |
 | **Running timer** | Show it beside the tray icon |
+| **Show in the Dock** | On macOS, choose **Shown** (default) or **Menu bar only**. Menu bar only hides Buddy from the Dock and Cmd-Tab; reopen the Planner from the menu bar. |
 | **Search** | Include completed tasks |
 | **New versions** | Check once a day for a newer release, check now, install it, or open its download page |
 

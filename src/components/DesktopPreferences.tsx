@@ -213,6 +213,25 @@ export function DesktopPreferences({ onChangeAccount, onSignedOut }: { onChangeA
       .catch((error: unknown) => setMessage(typeof error === "string" ? error : "Could not save the Planner setting."));
   }
 
+  const isMac = navigator.platform.includes("Mac");
+  const [showInDock, setShowInDock] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!isMac) return;
+    void invoke<boolean>("get_hide_dock_icon")
+      .then((hidden) => setShowInDock(!hidden))
+      .catch(() => setMessage("Could not load the Dock setting."));
+  }, [isMac]);
+
+  function changeShowInDock(enabled: boolean) {
+    void invoke<boolean>("set_hide_dock_icon", { hide: !enabled })
+      .then((hidden) => {
+        setShowInDock(!hidden);
+        setMessage("Dock setting saved.");
+      })
+      .catch((error: unknown) => setMessage(typeof error === "string" ? error : "Could not save the Dock setting."));
+  }
+
   const [firstDay, setFirstDay] = useState(readFirstDay);
   const [noteView, setNoteView] = useState(readNoteView);
   const changeNoteView = (view: NoteView) => {
@@ -413,6 +432,22 @@ export function DesktopPreferences({ onChangeAccount, onSignedOut }: { onChangeA
             onChange={(value) => changePlannerWindow(value === "window")}
           />
         </section>
+
+        {isMac && (
+          <section className="shortcut-setting" aria-labelledby="dock-setting-title">
+            <div>
+              <h2 id="dock-setting-title">Show in the Dock</h2>
+              <p>Hide Buddy from the Dock and ⌘Tab; it stays in the menu bar. macOS only.</p>
+            </div>
+            <Choice
+              labelledBy="dock-setting-title"
+              value={showInDock === false ? "hide" : "show"}
+              options={[["show", "Shown"], ["hide", "Menu bar only"]]}
+              disabled={showInDock === null}
+              onChange={(value) => changeShowInDock(value === "show")}
+            />
+          </section>
+        )}
 
         <section className="shortcut-setting" aria-labelledby="note-view-setting-title">
           <div>
