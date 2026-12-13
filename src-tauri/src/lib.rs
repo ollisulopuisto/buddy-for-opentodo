@@ -5,6 +5,7 @@ mod app_menu;
 mod calendar;
 mod daily;
 mod desktop;
+mod dock_icon;
 mod file_drop;
 mod habit_board;
 mod habits;
