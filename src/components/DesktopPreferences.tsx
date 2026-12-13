@@ -213,20 +213,20 @@ export function DesktopPreferences({ onChangeAccount, onSignedOut }: { onChangeA
       .catch((error: unknown) => setMessage(typeof error === "string" ? error : "Could not save the Planner setting."));
   }
 
-  const [hideDockIcon, setHideDockIcon] = useState<boolean | null>(null);
-  const onMac = navigator.platform.includes("Mac");
+  const isMac = navigator.platform.includes("Mac");
+  const [showInDock, setShowInDock] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (!onMac) return;
+    if (!isMac) return;
     void invoke<boolean>("get_hide_dock_icon")
-      .then(setHideDockIcon)
+      .then((hidden) => setShowInDock(!hidden))
       .catch(() => setMessage("Could not load the Dock setting."));
-  }, [onMac]);
+  }, [isMac]);
 
-  function changeHideDockIcon(hide: boolean) {
-    void invoke<boolean>("set_hide_dock_icon", { hide })
-      .then((saved) => {
-        setHideDockIcon(saved);
+  function changeShowInDock(enabled: boolean) {
+    void invoke<boolean>("set_hide_dock_icon", { hide: !enabled })
+      .then((hidden) => {
+        setShowInDock(!hidden);
         setMessage("Dock setting saved.");
       })
       .catch((error: unknown) => setMessage(typeof error === "string" ? error : "Could not save the Dock setting."));
@@ -433,21 +433,19 @@ export function DesktopPreferences({ onChangeAccount, onSignedOut }: { onChangeA
           />
         </section>
 
-        {onMac && (
+        {isMac && (
           <section className="shortcut-setting" aria-labelledby="dock-setting-title">
             <div>
-              <h2 id="dock-setting-title">Dock icon</h2>
-              <p>Buddy always lives in the menu bar. Hiding the Dock icon also takes it out of the app switcher; the tray icon and the shortcuts still open it.</p>
+              <h2 id="dock-setting-title">Show in the Dock</h2>
+              <p>Hide Buddy from the Dock and ⌘Tab; it stays in the menu bar. macOS only.</p>
             </div>
-            <label className="settings-check">
-              <input
-                type="checkbox"
-                checked={hideDockIcon ?? false}
-                disabled={hideDockIcon === null}
-                onChange={(event) => changeHideDockIcon(event.currentTarget.checked)}
-              />
-              Hide Dock icon (menu bar only)
-            </label>
+            <Choice
+              labelledBy="dock-setting-title"
+              value={showInDock === false ? "hide" : "show"}
+              options={[["show", "Shown"], ["hide", "Menu bar only"]]}
+              disabled={showInDock === null}
+              onChange={(value) => changeShowInDock(value === "show")}
+            />
           </section>
         )}
 
