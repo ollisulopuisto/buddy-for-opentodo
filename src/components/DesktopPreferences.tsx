@@ -213,6 +213,25 @@ export function DesktopPreferences({ onChangeAccount, onSignedOut }: { onChangeA
       .catch((error: unknown) => setMessage(typeof error === "string" ? error : "Could not save the Planner setting."));
   }
 
+  const [hideDockIcon, setHideDockIcon] = useState<boolean | null>(null);
+  const onMac = navigator.platform.includes("Mac");
+
+  useEffect(() => {
+    if (!onMac) return;
+    void invoke<boolean>("get_hide_dock_icon")
+      .then(setHideDockIcon)
+      .catch(() => setMessage("Could not load the Dock setting."));
+  }, [onMac]);
+
+  function changeHideDockIcon(hide: boolean) {
+    void invoke<boolean>("set_hide_dock_icon", { hide })
+      .then((saved) => {
+        setHideDockIcon(saved);
+        setMessage("Dock setting saved.");
+      })
+      .catch((error: unknown) => setMessage(typeof error === "string" ? error : "Could not save the Dock setting."));
+  }
+
   const [firstDay, setFirstDay] = useState(readFirstDay);
   const [noteView, setNoteView] = useState(readNoteView);
   const changeNoteView = (view: NoteView) => {
@@ -413,6 +432,24 @@ export function DesktopPreferences({ onChangeAccount, onSignedOut }: { onChangeA
             onChange={(value) => changePlannerWindow(value === "window")}
           />
         </section>
+
+        {onMac && (
+          <section className="shortcut-setting" aria-labelledby="dock-setting-title">
+            <div>
+              <h2 id="dock-setting-title">Dock icon</h2>
+              <p>Buddy always lives in the menu bar. Hiding the Dock icon also takes it out of the app switcher; the tray icon and the shortcuts still open it.</p>
+            </div>
+            <label className="settings-check">
+              <input
+                type="checkbox"
+                checked={hideDockIcon ?? false}
+                disabled={hideDockIcon === null}
+                onChange={(event) => changeHideDockIcon(event.currentTarget.checked)}
+              />
+              Hide Dock icon (menu bar only)
+            </label>
+          </section>
+        )}
 
         <section className="shortcut-setting" aria-labelledby="note-view-setting-title">
           <div>

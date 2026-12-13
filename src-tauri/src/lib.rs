@@ -579,6 +579,7 @@ pub fn run() {
                     .map_err(std::io::Error::other)?;
             }
             desktop::initialize(app)?;
+            dock_icon::apply(app.handle());
             if new_installation {
                 // Everything is new to them; there is nothing to announce.
                 whats_new::mark_seen(app.handle());
@@ -692,6 +693,8 @@ pub fn run() {
             planner_window::take_handoff,
             planner_window::get_planner_window,
             planner_window::set_planner_window,
+            dock_icon::get_hide_dock_icon,
+            dock_icon::set_hide_dock_icon,
             notes::open_note_link,
             notes::attachment_picture,
             desktop::open_daily_note,
